@@ -2,6 +2,11 @@
 linemode = "mtime"
 show_symlink = true
 show_hidden = false
+ratio = [1, 5, 4]
+
+[preview]
+max_width = 2400
+max_height = 3200
 
 [opener]
 

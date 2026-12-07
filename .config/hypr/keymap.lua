@@ -15,9 +15,6 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("uwsm-app -s a -- " .. apps.webBrowse
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("uwsm-app -s a -- remmina"))
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("uwsm-app -s a -- " .. apps.webBrowserSecondary))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("uwsm-app -s a -- " .. apps.webBrowserPrivate))
-hl.bind(mainMod .. " + P",
-    hl.dsp.exec_cmd(
-        "uwsm-app -s a -- brave --enable-features=UseOzonePlatform --ozone-platform=wayland --disable-crash-reporter"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("uwsm-app -s a -- " .. apps.fileManager))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd('hyprfinder'))
 hl.bind(mainMod .. " + End", hl.dsp.exec_cmd('powermenu'))

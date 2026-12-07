@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -e
+
+if [[ "$1" == "-h" || "$1" == "--help" || $# -ne 2 ]]; then
+    echo "Usage: $0 <input.pfx> <output.pfx>"
+    exit $([[ $# -eq 2 ]] && echo 0 || echo 1)
+fi
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+
+openssl pkcs12 -in "$1" -nodes -out "$tmp"
+openssl pkcs12 -export -in "$tmp" -out "$2" -legacy

@@ -1,32 +1,6 @@
 -- Refer to the wiki for more information.
 -- https://wiki.hypr.land/Configuring/Start/
 
-hl.monitor({
-    output = "eDP-1",
-    mode = "2880x1800@120.0",
-    position = "0x0",
-    scale = "1.333333"
-})
-
-hl.device({
-    name = "pixart-usb-optical-mouse",
-    sensitivity = -0.3, -- Adjust value between -1.0 and 1.0
-})
-
-hl.monitor({
-    output = "desc:iiyama Corporation PL2797Q 12501535C7444",
-    mode = "2560x1440@100.0",
-    position = "auto",
-    scale = "1"
-})
-
-hl.monitor({
-    output = "desc:ASUSTek COMPUTER INC ASUS PA279CV S5LMTF074732",
-    mode = "3840x2160@60.0",
-    position = "auto",
-    scale = "1.2"
-})
-
 require('keymap')
 require('workspace_keymap')
 require('vm_event_keymap')
@@ -96,3 +70,11 @@ hl.gesture({
     action = "workspace"
 })
 
+local ok, mod = pcall(require, "~/.hypr.local.lua")
+if not ok then
+    hl.notification.create({
+        text = "Warning: machine specific hyprland settings not found under ~/.hypr.local.lua",
+        timeout = 5000, -- milliseconds
+        icon = "warning",
+    })
+end
