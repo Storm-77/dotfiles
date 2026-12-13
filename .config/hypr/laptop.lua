@@ -38,6 +38,15 @@ function IsLaptopScreenEnabled()
     return hl.get_monitor(defs.device.laptopMonitor) ~= nil
 end
 
+function IsDocked()
+    local monitors = hl.get_monitors()
+    if #monitors == 1 and monitors[1].name == defs.device.laptopMonitor then
+        return false
+    end
+
+    return true
+end
+
 hl.bind(defs.keys.mainMod .. "+F11", function()
     if IsWifiRadioEnabled() then
         hl.exec_cmd("nmcli radio wifi off && notify-send 'Wifi just turned off'")
@@ -52,10 +61,14 @@ if not IsLidOpen() then
 end
 
 hl.bind('switch:on:Lid Switch', function()
-    hl.monitor({
-        output = defs.device.laptopMonitor,
-        disabled = true
-    })
+    if IsDocked() then
+        hl.monitor({
+            output = defs.device.laptopMonitor,
+            disabled = true
+        })
+    else
+        hl.exec_cmd('systemctl suspend')
+    end
 end)
 
 -- using reload for now as workaround because enabling monitor like it's disabled above doesn'e work
