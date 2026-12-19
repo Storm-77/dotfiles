@@ -1,17 +1,18 @@
 -- based on https://github.com/josean-dev/dev-environment-files/blob/main/.config/nvim/lua/josean/plugins/nvim-treesitter-text-objects.lua
 return {
     "nvim-treesitter/nvim-treesitter-textobjects",
-    branch = "master",
-    event = { "BufReadPre", "BufNewFile" },
+    branch = "main",
+    lazy = false,
     dependencies = {
         "nvim-treesitter/nvim-treesitter",
     },
     config = function()
-        require("nvim-treesitter.configs").setup({
-            textobjects = {
+        require("nvim-treesitter-textobjects").setup({
+            select = { lookahead = true },
+            move = { set_jumps = true },
+        })
+        local mappings = {
                 select = {
-                    enable = true,
-                    lookahead = true,
                     keymaps = {
                         ["a="] = { query = "@assignment.outer", desc = "Select outer part of an assignment" },
                         ["i="] = { query = "@assignment.inner", desc = "Select inner part of an assignment" },
@@ -46,8 +47,6 @@ return {
 
                 },
                 move = {
-                    enable = true,
-                    set_jumps = true, -- whether to set jumps in the jumplist
                     goto_next_start = {
                         ["]f"] = { query = "@call.outer", desc = "Next function call start" },
                         ["m"] = { query = "@function.outer", desc = "Next method/function def start" },
@@ -57,7 +56,7 @@ return {
 
                         -- You can pass a query group to use query from `queries/<lang>/<query_group>.scm file in your runtime path.
                         -- Below example nvim-treesitter's `locals.scm` and `folds.scm`. They also provide highlights.scm and indent.scm.
-                        ["]s"] = { query = "@scope", query_group = "locals", desc = "Next scope" },
+                        ["]s"] = { query = "@local.scope", query_group = "locals", desc = "Next scope" },
                         ["]z"] = { query = "@fold", query_group = "folds", desc = "Next fold" },
                     },
                     goto_next_end = {
@@ -83,10 +82,22 @@ return {
                     },
                 },
 
-            }
-        })
+        }
 
-        local ts_repeat_move = require("nvim-treesitter.textobjects.repeatable_move")
+        for key, mapping in pairs(mappings.select.keymaps) do
+            vim.keymap.set({ "x", "o" }, key, function()
+                require("nvim-treesitter-textobjects.select").select_textobject(mapping.query, "textobjects")
+            end, { desc = mapping.desc })
+        end
+        for _, method in ipairs({ "goto_next_start", "goto_next_end", "goto_previous_start", "goto_previous_end" }) do
+            for key, mapping in pairs(mappings.move[method]) do
+                vim.keymap.set({ "n", "x", "o" }, key, function()
+                    require("nvim-treesitter-textobjects.move")[method](mapping.query, mapping.query_group or "textobjects")
+                end, { desc = mapping.desc })
+            end
+        end
+
+        local ts_repeat_move = require("nvim-treesitter-textobjects.repeatable_move")
 
         -- vim way: ; goes to the direction you were moving.
         vim.keymap.set({ "n", "x", "o" }, ";", ts_repeat_move.repeat_last_move)

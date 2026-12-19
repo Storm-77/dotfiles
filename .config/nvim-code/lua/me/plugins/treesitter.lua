@@ -1,33 +1,33 @@
 return {
     'nvim-treesitter/nvim-treesitter',
-    branch = "master",
-
+    branch = "main",
+    lazy = false,
     build = ":TSUpdate",
-    event = { "BufReadPre", "BufNewFile" },
-
     config = function()
-        local treesitter = require('nvim-treesitter.configs');
-        treesitter.setup({
-            ensure_installed = { "typescript", "javascript", "bash", "c", "lua", "vim", "vimdoc", "dockerfile" },
-
-            sync_install = false,
-            auto_install = true,
-            highlight = {
-                enable = true,
-
-                disable = {},
-                additional_vim_regex_highlighting = false,
-            },
-            incremental_selection = {
-                enable = true,
-                keymaps = {
-                    init_selection = "<C-n>",
-                    node_incremental = "<C-n>",
-                    scope_incremental = false,
-                    node_decremental = "<C-p>",
-                },
-            }
+        -- Mason is configured in after/plugin, but parser installation starts earlier.
+        local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
+        vim.env.PATH = mason_bin .. ":" .. vim.env.PATH
+        local treesitter = require("nvim-treesitter")
+        treesitter.setup({})
+        -- Keep the previously installed languages as well as both Markdown parsers.
+        treesitter.install({
+            "angular", "bash", "c", "c_sharp", "cpp", "csv", "diff",
+            "dockerfile", "editorconfig", "git_config", "gitcommit", "gitignore",
+            "html", "hyprlang", "ini", "javascript", "json", "lua",
+            "make", "markdown", "markdown_inline", "nix", "python", "scss",
+            "sql", "ssh_config", "toml", "typescript", "vim", "vimdoc",
+            "xml", "yaml",
         })
-    end
 
+        vim.api.nvim_create_autocmd("FileType", {
+            group = vim.api.nvim_create_augroup("me.treesitter", { clear = true }),
+            callback = function(args)
+                local lang = vim.treesitter.language.get_lang(vim.bo[args.buf].filetype)
+                if lang and vim.treesitter.language.add(lang) then
+                    vim.treesitter.start(args.buf, lang)
+                end
+            end,
+        })
+
+    end,
 }
